@@ -6,7 +6,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, cast
 
-from aiorefoss.exceptions import DeviceConnectionError, InvalidAuthError, RpcCallError
+from aiorefoss.exceptions import (
+    DeviceConnectionError,
+    InvalidAuthError,
+    NotInitialized,
+    RpcCallError,
+)
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -207,7 +212,7 @@ class RefossAttributeEntity(RefossEntity):
             else:
                 self._last_value = self.sub_status
             return self._last_value
-        except (KeyError, TypeError, ValueError) as e:
+        except (KeyError, TypeError, ValueError, NotInitialized) as e:
             # Log the exception
             LOGGER.debug(
                 "Error getting attribute value for entity %s, key %s, attribute %s: %s",
