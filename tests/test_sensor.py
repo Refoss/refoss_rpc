@@ -14,7 +14,7 @@ import logging
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 
 class AttributeEntity:
@@ -25,13 +25,15 @@ class AttributeEntity:
         self.native_unit_of_measurement = description.native_unit_of_measurement
         self.entity_id = f"sensor.{attribute}"
         self.attribute_value = None
+        self.available = True
 
 
 class RestoreSensor:
     """Stand in for the Home Assistant sensor and coordinator entity bases."""
 
     def _handle_coordinator_update(self):
-        """The real base writes state; nothing to do here."""
+        """Track the availability that Home Assistant would publish."""
+        self.published_availability = self.available
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "custom_components/refoss_rpc/sensor.py"
@@ -102,6 +104,21 @@ class CounterFilterTests(unittest.TestCase):
     def test_initial_positive_value_is_published_immediately(self):
         self.assertEqual(self.read(10.0, 0), 10.0)
         self.assertEqual(self.read(10.001, 1), 10.001)
+
+    def test_disconnect_skips_counter_read_and_reconnect_restores_updates(self):
+        self.assertEqual(self.read(10.0, 0), 10.0)
+        self.sensor.available = False
+        with patch.object(
+            RefossSensor, "attribute_value", new_callable=PropertyMock, create=True
+        ) as read_attribute:
+            self.sensor._handle_coordinator_update()
+            read_attribute.assert_not_called()
+        self.assertFalse(self.sensor.published_availability)
+        self.assertEqual(self.sensor.native_value, 10.0)
+
+        self.sensor.available = True
+        self.assertEqual(self.read(10.01, 30), 10.01)
+        self.assertTrue(self.sensor.published_availability)
 
     def test_new_period_can_start_with_positive_usage(self):
         self.assertIsNone(self.read(0, 0))

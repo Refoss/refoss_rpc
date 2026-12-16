@@ -433,6 +433,8 @@ class RefossSensor(RefossAttributeEntity, RestoreSensor):
         super()._handle_coordinator_update()
 
     def _update_counter_value(self) -> None:
+        if not self.available:
+            return
         self._counter_value = self._filter_counter(self.attribute_value)
 
     @property

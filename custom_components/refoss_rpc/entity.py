@@ -6,7 +6,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, cast
 
-from aiorefoss.exceptions import DeviceConnectionError, InvalidAuthError, RpcCallError
+from aiorefoss.exceptions import (
+    DeviceConnectionError,
+    InvalidAuthError,
+    NotInitialized,
+    RpcCallError,
+)
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -117,8 +122,8 @@ class RefossEntity(CoordinatorEntity[RefossCoordinator]):
     @property
     def available(self) -> bool:
         """Check if device is available and initialized."""
-        coordinator = self.coordinator
-        return super().available and (coordinator.device.initialized)
+        device = self.coordinator.device
+        return super().available and device.connected and device.initialized
 
     @property
     def status(self) -> dict:
@@ -211,6 +216,8 @@ class RefossAttributeEntity(RefossEntity):
             else:
                 self._last_value = self.sub_status
             return self._last_value
+        except NotInitialized:
+            return None
         except (KeyError, TypeError, ValueError) as e:
             # Log the exception
             LOGGER.debug(
