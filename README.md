@@ -2,18 +2,23 @@
 
 # Refoss RPC
 
+This Refoss integration for Home Assistant is developed and maintained by Refoss. Our product and engineering teams provide compatibility and security updates for new Refoss firmware and Home Assistant releases.
+
 Integrate Refoss devices that support the `RPC` protocol into Home Assistant.
 
 **Requirements**: Home Assistant 2025.2.5 or above.
 
 ## Installation
 
-### Option A: Via HACS
+### Option A: Via the Home Assistant Marketplace
 
-1. Search for **"Refoss RPC"** in the HACS default repository.
-2. Click **Install**.
-3. Restart Home Assistant.
-4. Proceed to [Configuration](#configuration).
+The built-in Marketplace is available in Home Assistant 2026.11 and later. For earlier versions, use [Manual Installation](#option-b-manual-installation).
+
+1. In Home Assistant, go to **Settings** > **Marketplace**.
+2. Search for **Refoss RPC** and open its listing.
+3. Select **Install**, review the version in the dialog, and select **Install** again to confirm.
+4. Restart Home Assistant if prompted.
+5. Proceed to [Configuration](#configuration) to add the integration.
 
 ### Option B: Manual Installation
 
